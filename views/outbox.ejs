@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outbox</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background-image: url('https://wallpaperaccess.com/full/5927911.gif');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    header {
+        background-color: rgba(44, 62, 80, 0.9);
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        height: 64px;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .signout {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: 1px solid white;
+        transition: all 0.3s ease;
+    }
+
+    .signout:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    nav {
+        width: 250px;
+        background-color: rgba(52, 73, 94, 0.9);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 64px;
+        padding-top: 20px;
+    }
+
+    nav ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    nav ul li {
+        margin-bottom: 5px;
+    }
+
+    nav ul li a {
+        color: white;
+        text-decoration: none;
+        padding: 15px 25px;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+    nav ul li a:hover {
+        background-color: rgba(44, 62, 80, 0.8);
+        padding-left: 35px;
+    }
+
+    main {
+        margin-left: 250px;
+        margin-top: 64px;
+        padding: 2rem;
+        background-color: rgba(255, 255, 255, 0.9);
+        min-height: calc(100vh - 64px);
+    }
+
+    h2 {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #eee;
+    }
+
+    .actions {
+        margin-bottom: 1rem;
+    }
+
+    .delete-btn {
+        background-color: #ff4444;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .delete-btn:hover {
+        background-color: #ff0000;
+    }
+
+    .email-list li {
+        background-color: white;
+        margin-bottom: 0.8rem;
+        padding: 1rem;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        display: grid;
+        grid-template-columns: 40px 200px 1fr 200px;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .email-checkbox {
+        display: flex;
+        align-items: center;
+    }
+
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .email-recipient {
+        color: #2c3e50;
+        font-weight: bold;
+    }
+
+    .email-subject a {
+        color: #34495e;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .email-time {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        text-align: right;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 2rem;
+        gap: 5px;
+        padding: 1rem;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .pagination a {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 35px;
+        height: 35px;
+        padding: 0 10px;
+        text-decoration: none;
+        color: #666;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .pagination a.active {
+        background-color: red;
+        color: white;
+
+    }
+
+    .pagination a:hover:not(.active) {
+        background-color: #f5f5f5;
+        border-color: #3498db;
+    }
+
+    .pagination .prev,
+    .pagination .next {
+        padding: 0 15px;
+    }
+
+    @media (max-width: 768px) {
+        main {
+            margin-left: 0;
+            padding: 1rem;
+        }
+
+        nav {
+            display: none;
+        }
+
+        .email-list li {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+</head>
+<body>
+    <header>
+        <h1>Greetings, <%= userFullName %>!</h1>
+        <a class="signout" href="/signout">Sign Out</a>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="/inbox">Inbox</a></li>
+            <li><a href="/compose">Compose</a></li>
+            <li><a href="/outbox" class="active">Outbox</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <h2>Outbox</h2>
+        <div class="actions">
+            <button type="button" class="delete-btn">Delete Selected</button>
+        </div>
+            
+        <ul class="email-list">
+            <% emails.forEach(email => { %>
+                <li id="email-<%= email.id %>">
+                    <div class="email-checkbox">
+                        <input type="checkbox" name="emailIds" value="<%= email.id %>">
+                    </div>
+                    <div class="email-recipient">
+                        <%= email.recipient_name %>
+                    </div>
+                    <div class="email-subject">
+                        <a href="/email-detail/<%= email.id %>"><%= email.subject %></a>
+                    </div>
+                    <div class="email-time">
+                        <%= new Date(email.sent_at).toLocaleString() %>
+                    </div>
+                </li>
+            <% }); %>
+        </ul>
+        
+        <div class="pagination">
+            <% if (hasPrevPage) { %>
+                <a href="/outbox?page=<%= currentPage - 1 %>" class="prev">&laquo; Previous</a>
+            <% } %>
+    
+            <% for (let i = 1; i <= totalPages; i++) { %>
+                <a href="/outbox?page=<%= i %>" 
+                   class="<%= i === currentPage ? 'active' : '' %>">
+                   <%= i %>
+                </a>
+            <% } %>
+    
+            <% if (hasNextPage) { %>
+                <a href="/outbox?page=<%= currentPage + 1 %>" class="next">Next &raquo;</a>
+            <% } %>
+        </div>
+    </main>
+    
+    <script>
+        document.querySelector('.delete-btn').addEventListener('click', async () => {
+            const selectedEmails = Array.from(document.querySelectorAll('input[name="emailIds"]:checked'))
+                .map(checkbox => checkbox.value);
+            
+            if (selectedEmails.length === 0) {
+                alert('Please select at least one email to delete.');
+                return;
+            }
+            
+            const response = await fetch('/delete-emails', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ emailIds: selectedEmails }),
+            });
+            
+            if (response.ok) {
+                // Remove emails from the UI
+                selectedEmails.forEach(emailId => {
+                    const emailItem = document.getElementById(`email-${emailId}`);
+                    if (emailItem) {
+                        emailItem.remove();
+                    }
+                });
+            } else {
+                alert('Failed to delete emails.');
+            }
+        });
+    </script>
+</html>

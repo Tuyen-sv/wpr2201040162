@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Detail</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background-image: url('https://wallpaperaccess.com/full/5927911.gif');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    header {
+        background-color: rgba(44, 62, 80, 0.9);
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        height: 64px;
+    }
+
+    nav {
+        width: 250px;
+        background-color: rgba(52, 73, 94, 0.9);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 64px;
+        padding-top: 20px;
+    }
+
+    nav ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    nav ul li {
+        margin-bottom: 5px;
+    }
+
+    nav ul li a {
+        color: white;
+        text-decoration: none;
+        padding: 15px 25px;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+    nav ul li a:hover {
+        background-color: rgba(44, 62, 80, 0.8);
+        padding-left: 35px;
+    }
+
+    main {
+        margin-left: 250px;
+        margin-top: 64px;
+        padding: 2rem;
+        background-color: rgba(255, 255, 255, 0.9);
+        min-height: calc(100vh - 64px);
+    }
+
+    .email-detail {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+        color: #2c3e50;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #eee;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: flex-start;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .label {
+        font-weight: bold;
+        color: #34495e;
+        width: 100px;
+        flex-shrink: 0;
+    }
+
+    .value {
+        color: #2c3e50;
+        flex-grow: 1;
+    }
+
+    .email-body {
+        margin-top: 1.5rem;
+    }
+
+    .body-content {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        line-height: 1.6;
+        margin-top: 0.5rem;
+    }
+
+    .attachment {
+        margin-top: 1.5rem;
+        padding: 1rem 0;
+        border-top: 1px solid #eee;
+    }
+
+    .download-btn {
+        display: inline-block;
+        padding: 0.8rem 1.5rem;
+        background-color: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+        margin-left: 1rem;
+    }
+
+    .download-btn:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 2rem;
+        padding: 0.8rem 1.5rem;
+        color: #2c3e50;
+        text-decoration: none;
+        border: 2px solid #2c3e50;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+        background-color: #2c3e50;
+        color: white;
+    }
+
+    .signout {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: 1px solid white;
+        transition: all 0.3s ease;
+    }
+
+    .signout:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .label {
+            width: 100%;
+        }
+
+        main {
+            margin-left: 0;
+            padding: 1rem;
+        }
+
+        nav {
+            display: none;
+        }
+    }
+</style>
+</head>
+<body>
+    <header>
+        <h1>Greetings, <%= userFullName %>!</h1>
+        <a class="signout" href="/signout">Sign Out</a>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="/inbox">Inbox</a></li>
+            <li><a href="/compose">Compose</a></li>
+            <li><a href="/outbox">Outbox</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="email-detail">
+            <h2>Email Detail</h2>
+            
+            <div class="email-info">
+                <div class="info-row">
+                    <span class="label">Sender:</span>
+                    <span class="value"><%= email.sender_name %></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Recipient:</span>
+                    <span class="value"><%= email.recipient_name %></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Subject:</span>
+                    <span class="value"><%= email.subject %></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Sent At:</span>
+                    <span class="value"><%= new Date(email.sent_at).toLocaleString() %></span>
+                </div>
+                
+                <div class="email-body">
+                    <span class="label">Body:</span>
+                    <div class="body-content">
+                        <%= email.body %>
+                    </div>
+                </div>
+
+                <!-- Display attachment if it exists -->
+<% if (email.attachment_path) { %>
+    <div class="attachment">
+        <span class="label">Attachment:</span>
+        <!-- Display the file name -->
+        <span class="value"><%= email.attachment_path.split('/').pop() %></span>
+        <!-- Download link -->
+        <a href="/<%= email.attachment_path %>" class="download-btn" download>Download</a>
+    </div>
+<% } %>
+            </div>
+
+            <a href="/inbox" class="back-btn">&larr; Back to Inbox</a>
+        </div>
+    </main>
+</body>
+</html>
